@@ -27,7 +27,7 @@ services:
       - traefik.http.routers.navidrome-rtr.tls=true
 
   bandcamp-sync-flask:
-    image: ghcr.io/subdavis/bandcamp-sync-flask:latest
+    image: ghcr.io/brandonadavis/bandcamp-sync-flask:latest
     container_name: bandcamp
     restart: unless-stopped
     networks:

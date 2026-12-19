@@ -3,7 +3,7 @@
 > with docker-compose and traefik
 
 ![Uptime Robot ratio (30 days)](https://img.shields.io/uptimerobot/ratio/m784171038-19b52e00f52a8d916ba46346)
-[![Build Status](https://drone.subdavis.com/api/badges/subdavis/selfhosted/status.svg)](https://drone.subdavis.com/subdavis/selfhosted)
+[![Build Status](https://drone.radch.net/api/badges/brandonadavis/selfhosted/status.svg)](https://drone.radch.net/brandonadavis/selfhosted)
 
 This repo contains my production docker services accessible from anywhere over HTTPS using [traefik](https://traefik.io).  These services (and others) run on a single server.  **It used to be [rootless-mode](https://docs.docker.com/engine/security/rootless/)** but slirp4net was too slow and too much of the docker advanced configuration (permissions flags, mostly) were missing.
 

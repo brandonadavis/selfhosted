@@ -5,7 +5,7 @@ services:
   #############################
 
   rssglue:
-    image: ghcr.io/subdavis/rss-glue:v2
+    image: ghcr.io/brandonadavis/rss-glue:v2
     container_name: rssglue
     restart: unless-stopped
     user: ${PUID:-1000}
