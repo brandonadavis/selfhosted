@@ -5,7 +5,7 @@ services:
   #############################
 
   rssglue:
-    image: ghcr.io/subdavis/rss-glue:v2
+    image: ghcr.io/brandonadavis/rss-glue:v2
     container_name: rssglue
     restart: unless-stopped
     user: ${PUID:-1000}
@@ -13,7 +13,7 @@ services:
       - traefik.enable=true
       - traefik.docker.network=rss-glue-net
       - traefik.http.services.rssglue-svc.loadbalancer.server.port=8000
-      - traefik.http.routers.rssglue-rtr.rule=Host(`rssglue.${DNS_DOMAIN}`)
+      - traefik.http.routers.rssglue-rtr.rule=(Host(`rssglue.${DNS_DOMAIN}`) || Host(`rssglue.${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}`))
       - traefik.http.routers.rssglue-rtr.entrypoints=websecure
       - traefik.http.routers.rssglue-rtr.tls=true
       - traefik.http.routers.rssglue-rtr.middlewares=ipallowlist-mddl@docker

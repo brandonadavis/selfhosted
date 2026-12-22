@@ -44,12 +44,12 @@ services:
       - traefik.enable=true
       - traefik.docker.network=umami-net
       - traefik.http.services.umami-svc.loadbalancer.server.port=3000
-      - traefik.http.routers.umami-rtr.rule=Host(`umami.${DNS_DOMAIN}`)
+      - traefik.http.routers.umami-rtr.rule=(Host(`umami.${DNS_DOMAIN}`) || Host(`umami.${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}`))
       - traefik.http.routers.umami-rtr.entrypoints=websecure
       - traefik.http.routers.umami-rtr.tls=true
       - traefik.http.routers.umami-rtr.middlewares=ipallowlist-mddl@docker
       # tracker endpoints stay public
-      - traefik.http.routers.umami-pub-rtr.rule=Host(`umami.${DNS_DOMAIN}`) && (Path(`/script.js`) || Path(`/api/send`))
+      - traefik.http.routers.umami-pub-rtr.rule=(Host(`umami.${DNS_DOMAIN}`) || Host(`umami.${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}`)) && (Path(`/script.js`) || Path(`/api/send`))
       - traefik.http.routers.umami-pub-rtr.entrypoints=websecure
       - traefik.http.routers.umami-pub-rtr.tls=true
       - traefik.http.routers.umami-pub-rtr.service=umami-svc
