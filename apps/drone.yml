@@ -13,12 +13,12 @@ services:
       - traefik.enable=true
       - traefik.docker.network=drone-net
       - traefik.http.services.drone-svc.loadbalancer.server.port=80
-      - traefik.http.routers.drone-rtr.rule=Host(`drone.${DNS_DOMAIN}`)
+      - traefik.http.routers.drone-rtr.rule=(Host(`drone.${DNS_DOMAIN}`) || Host(`drone.${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}`))
       - traefik.http.routers.drone-rtr.entrypoints=websecure
       - traefik.http.routers.drone-rtr.tls=true
       - traefik.http.routers.drone-rtr.middlewares=ipallowlist-mddl@docker
       # github webhook endpoint stays public (payloads are signed)
-      - traefik.http.routers.drone-hook-rtr.rule=Host(`drone.${DNS_DOMAIN}`) && Path(`/hook`) && Method(`POST`)
+      - traefik.http.routers.drone-hook-rtr.rule=(Host(`drone.${DNS_DOMAIN}`) || Host(`drone.${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}`)) && Path(`/hook`) && Method(`POST`)
       - traefik.http.routers.drone-hook-rtr.entrypoints=websecure
       - traefik.http.routers.drone-hook-rtr.tls=true
       - traefik.http.routers.drone-hook-rtr.service=drone-svc
