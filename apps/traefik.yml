@@ -24,6 +24,8 @@ services:
       --entrypoints.websecure.http.tls.certresolver=myresolver
       --entrypoints.websecure.http.tls.domains[0].main=*.${DNS_DOMAIN}
       --entrypoints.websecure.http.tls.domains[0].sans=${DNS_DOMAIN}
+      --entrypoints.websecure.http.tls.domains[1].main=*.${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}
+      --entrypoints.websecure.http.tls.domains[1].sans=${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}
       --certificatesResolvers.myresolver.acme.caServer="https://acme-v02.api.letsencrypt.org/directory"
       --certificatesresolvers.myresolver.acme.dnschallenge=true
       --certificatesresolvers.myresolver.acme.dnschallenge.provider=cloudflare

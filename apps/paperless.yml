@@ -72,7 +72,7 @@ services:
       - traefik.enable=true
       - traefik.docker.network=paperless-net
       - traefik.http.services.paperless-svc.loadbalancer.server.port=8000
-      - traefik.http.routers.paperless-rtr.rule=Host(`paperless.${DNS_DOMAIN}`)
+      - traefik.http.routers.paperless-rtr.rule=(Host(`paperless.${DNS_DOMAIN}`) || Host(`paperless.${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}`))
       - traefik.http.routers.paperless-rtr.entrypoints=websecure
       - traefik.http.routers.paperless-rtr.tls=true
       - traefik.http.routers.paperless-rtr.middlewares=ipallowlist-mddl@docker,ratelimit-mddl@docker
@@ -102,7 +102,7 @@ services:
       - traefik.enable=true
       - traefik.docker.network=workflow-explorer-net
       - traefik.http.services.workflow-explorer-svc.loadbalancer.server.port=8080
-      - traefik.http.routers.workflow-explorer-rtr.rule=Host(`workflows.${DNS_DOMAIN}`)
+      - traefik.http.routers.workflow-explorer-rtr.rule=(Host(`workflows.${DNS_DOMAIN}`) || Host(`workflows.${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}`))
       - traefik.http.routers.workflow-explorer-rtr.entrypoints=websecure
       - traefik.http.routers.workflow-explorer-rtr.tls=true
       - traefik.http.routers.workflow-explorer-rtr.middlewares=ipallowlist-mddl@docker
