@@ -29,6 +29,8 @@ include:
     project_directory: .
   - path: ./apps/paperless.yml
     project_directory: .
+  - path: ./apps/photos.yml
+    project_directory: .
   - path: ./apps/rssglue.yml
     project_directory: .
   - path: ./apps/traefik.yml

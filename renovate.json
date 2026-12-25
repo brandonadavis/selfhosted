@@ -30,7 +30,7 @@
     },
     {
       "description": "Stay on the current major: traefik v3 stays on v3 even once v4 exists. Databases and drone also need manual migration; remove a package from this list to start receiving its major bumps.",
-      "matchPackageNames": ["traefik", "postgres", "valkey/valkey", "docker.io/valkey/valkey", "drone/drone", "drone/drone-runner-docker", "qmcgaw/gluetun"],
+      "matchPackageNames": ["traefik", "postgres", "valkey/valkey", "docker.io/valkey/valkey", "ghcr.io/immich-app/postgres", "ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning", "drone/drone", "drone/drone-runner-docker", "qmcgaw/gluetun"],
       "matchUpdateTypes": ["major"],
       "enabled": false
     },

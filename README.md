@@ -9,6 +9,7 @@ This repo contains my production docker services accessible from anywhere over H
 
 * Jellyfin
 * Navidrome
+* Immich, and openbean (family photo feed)
 * Linkding
 * Miniflux
 * Sonarr, Radarr, Prowlarr
