@@ -1,0 +1,118 @@
+services:
+
+  #############################
+  ## IMMICH
+  #############################
+
+  # Based on the compose file of the pinned release. Check its notes for changes to
+  # the database image before bumping:
+  # https://github.com/immich-app/immich/blob/v4.0.1/docker/docker-compose.yml
+  immich:
+    image: ghcr.io/immich-app/immich-server:v4.0.1
+    container_name: immich
+    restart: unless-stopped
+    depends_on:
+      - immich_db
+      - immich_redis
+    environment:
+      - DB_HOSTNAME=immich_db
+      - DB_USERNAME=immich
+      - DB_PASSWORD=${IMMICH_DB_PASSWORD}
+      - DB_DATABASE_NAME=immich
+      - REDIS_HOSTNAME=immich_redis
+      - TZ=${TIME_ZONE}
+    volumes:
+      # originals, thumbnails, and nightly database dumps in library/backups
+      - ${PRIMARY_MOUNT}/immich/library:/data
+      - ${PRIMARY_MOUNT}/immich/cache:/cache
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - immich-net
+      - immich-private-net
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=immich-net
+      - traefik.http.services.immich-svc.loadbalancer.server.port=2283
+      - traefik.http.routers.immich-rtr.rule=Host(`photos.${DNS_DOMAIN}`)
+      - traefik.http.routers.immich-rtr.entrypoints=websecure
+      - traefik.http.routers.immich-rtr.tls=true
+      # Until setup is done, the first visitor becomes the admin. Drop the allowlist
+      # afterwards to use Immich away from the LAN and tailscale. openbean doesn't need it.
+      - traefik.http.routers.immich-rtr.middlewares=ipallowlist-mddl@docker
+
+  # the server looks for this service name by default.
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.1
+    container_name: immich_machine_learning
+    restart: unless-stopped
+    volumes:
+      - ${LOCAL_MOUNT}/immich/model-cache:/cache
+    networks:
+      - immich-private-net
+
+  immich_redis:
+    image: docker.io/valkey/valkey:9.2.1-alpine
+    container_name: immich_redis
+    restart: unless-stopped
+    networks:
+      - immich-private-net
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG || exit 1"]
+
+  # Immich's own postgres build, with the vector extension it needs.
+  immich_db:
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
+    container_name: immich_db
+    restart: unless-stopped
+    shm_size: 128mb
+    volumes:
+      - ${PRIMARY_MOUNT}/immich/postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: immich
+      POSTGRES_USER: immich
+      POSTGRES_PASSWORD: ${IMMICH_DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    networks:
+      - immich-private-net
+
+  #############################
+  ## OPENBEAN
+  #############################
+
+  # Family photo feed. Media and sign-in live in Immich, posts in sqlite.
+  # Setup: https://github.com/brandonadavis/openbean/blob/main/DEPLOY.md
+  openbean:
+    image: ghcr.io/brandonadavis/openbean:latest
+    container_name: openbean
+    restart: unless-stopped
+    user: ${PUID:-1000}
+    environment:
+      # google console redirect uri: https://beans.${DNS_DOMAIN}/api/auth/google/callback
+      - APP_ORIGIN=https://beans.${DNS_DOMAIN}
+      - JWT_SECRET=${OPENBEAN_JWT_SECRET}
+      - BOOTSTRAP_ADMIN_EMAIL=${OPENBEAN_ADMIN_EMAIL}
+      - IMMICH_URL=http://immich:2283
+      - IMMICH_FAMILY_KEY=${OPENBEAN_IMMICH_FAMILY_KEY}
+      - IMMICH_ADMIN_KEY=${OPENBEAN_IMMICH_ADMIN_KEY}
+    volumes:
+      # must exist and be writable by PUID before the first start
+      - ${PRIMARY_MOUNT}/openbean:/data
+    networks:
+      - immich-net
+      - openbean-net
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=openbean-net
+      - traefik.http.services.openbean-svc.loadbalancer.server.port=8787
+      - traefik.http.routers.openbean-rtr.rule=Host(`beans.${DNS_DOMAIN}`)
+      - traefik.http.routers.openbean-rtr.entrypoints=websecure
+      - traefik.http.routers.openbean-rtr.tls=true
+      - traefik.http.routers.openbean-rtr.middlewares=ratelimit-mddl@docker
+
+networks:
+  immich-net:
+    name: immich-net
+  immich-private-net:
+    name: immich-private-net
+  openbean-net:
+    name: openbean-net
