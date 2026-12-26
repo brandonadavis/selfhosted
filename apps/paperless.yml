@@ -82,7 +82,7 @@ services:
   #############################
 
   workflow_explorer:
-    image: ghcr.io/subdavis/personal-workflows:latest
+    image: ghcr.io/brandonadavis/personal-workflows:latest
     container_name: workflow_explorer
     restart: unless-stopped
     user: ${PUID:-1000}
