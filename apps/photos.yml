@@ -79,8 +79,9 @@ services:
   ## OPENBEAN
   #############################
 
-  # Family photo feed. Media and sign-in live in Immich, posts in sqlite.
-  # Setup: https://github.com/brandonadavis/openbean/blob/main/DEPLOY.md
+  # Family photo feed. Media lives in Google Photos, posts in sqlite. After the first
+  # sign-in, connect the photo account under Settings.
+  # Setup: https://github.com/brandonadavis/openbean/blob/main/docs/google-photos.md
   openbean:
     image: ghcr.io/brandonadavis/openbean:latest
     container_name: openbean
@@ -89,16 +90,16 @@ services:
     environment:
       # google console redirect uri: https://beans.${DNS_DOMAIN}/api/auth/google/callback
       - APP_ORIGIN=https://beans.${DNS_DOMAIN}
-      - JWT_SECRET=${OPENBEAN_JWT_SECRET}
       - BOOTSTRAP_ADMIN_EMAIL=${OPENBEAN_ADMIN_EMAIL}
-      - IMMICH_URL=http://immich:2283
-      - IMMICH_FAMILY_KEY=${OPENBEAN_IMMICH_FAMILY_KEY}
-      - IMMICH_ADMIN_KEY=${OPENBEAN_IMMICH_ADMIN_KEY}
+      # the same oauth client tinyauth signs in with, see traefik.yml
+      - GOOGLE_CLIENT_ID=${AUTH_PROVIDERS_GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${AUTH_PROVIDERS_GOOGLE_CLIENT_SECRET}
+      # its own file: a database is tied to the backend that filled it
+      - SQLITE_PATH=/data/google.db
     volumes:
       # must exist and be writable by PUID before the first start
       - ${PRIMARY_MOUNT}/openbean:/data
     networks:
-      - immich-net
       - openbean-net
     labels:
       - traefik.enable=true
