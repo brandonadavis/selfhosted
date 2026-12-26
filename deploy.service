@@ -1,0 +1,9 @@
+[Unit]
+Description=Pull and restart my own apps
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/selfhosted
+# Services are listed by name so other floating tags don't update on their own.
+ExecStart=/usr/bin/docker compose pull --quiet openbean rssglue workflow_explorer
+ExecStart=/usr/bin/docker compose up -d --no-deps openbean rssglue workflow_explorer

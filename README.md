@@ -98,6 +98,11 @@ systenctl --user link $HOME/selfhosted/logrotate.timer
 systenctl --user link $HOME/selfhosted/logrotate.service
 systemctl --user enable logrotate.timer --now
 
+# deploy new app images automatically, see "Automatic deployments"
+systemctl --user link $HOME/selfhosted/deploy.service
+systemctl --user enable --now $HOME/selfhosted/deploy.timer
+sudo loginctl enable-linger $USER   # keep user timers running while logged out
+
 # enable traefik logrotate
 cp etc/traefik-logrotate.conf /etc/logrotate.d/traefik
 
@@ -139,7 +144,24 @@ Edit `/lib/systemd/system/user@.service` to include dependencies on mounts
 Requires=user-runtime-dir@%i.service media-primary.mount media-secondary.mount
 ```
 
-## Automatic deployments and drone
+## Automatic deployments
+
+There are two paths:
+
+* **This repo:** a push runs the Drone pipeline, which SSHes to the server, runs `git pull` and `docker compose up -d`. That doesn't pull newer versions of images already on the server.
+* **My own apps** (openbean, rss-glue, personal-workflows): their CI publishes an image to ghcr.io, and `deploy.timer` on the server pulls it within 5 minutes. A failed build publishes nothing, so nothing deploys. The app repos need no secrets and no access to the server.
+
+To add an app, add its service name to both commands in `deploy.service`. Its image has to use a tag that moves (`latest`, `v2`) and be public, or the server has to be logged in to ghcr.io. Anyone who can push to an app's deploy branch can run code in its container.
+
+```bash
+systemctl --user list-timers deploy.timer   # next run
+journalctl --user -u deploy.service -e      # what happened
+systemctl --user start deploy.service       # deploy now
+systemctl --user daemon-reload              # after editing deploy.service or deploy.timer
+systemctl --user stop deploy.timer          # pause, e.g. to hold a rollback
+```
+
+### Drone
 
 * Create a github api app. Follow drone setup instructions.
 * Make sure the user filtering config is set correctly so other users can't log in
