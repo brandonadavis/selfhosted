@@ -91,6 +91,8 @@ services:
       # google console redirect uri: https://beans.${DNS_DOMAIN}/api/auth/google/callback
       - APP_ORIGIN=https://beans.${DNS_DOMAIN}
       - BOOTSTRAP_ADMIN_EMAIL=${OPENBEAN_ADMIN_EMAIL}
+      # signs sessions. at least 32 characters, or it won't start
+      - JWT_SECRET=${OPENBEAN_JWT_SECRET}
       # the same oauth client tinyauth signs in with, see traefik.yml
       - GOOGLE_CLIENT_ID=${AUTH_PROVIDERS_GOOGLE_CLIENT_ID}
       - GOOGLE_CLIENT_SECRET=${AUTH_PROVIDERS_GOOGLE_CLIENT_SECRET}
