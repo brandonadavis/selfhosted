@@ -44,7 +44,7 @@ services:
       - traefik.enable=true
       - traefik.docker.network=miniflux-net
       - traefik.http.services.miniflux-svc.loadbalancer.server.port=8080
-      - traefik.http.routers.miniflux-rtr.rule=Host(`miniflux.${DNS_DOMAIN}`)
+      - traefik.http.routers.miniflux-rtr.rule=(Host(`miniflux.${DNS_DOMAIN}`) || Host(`miniflux.${OLD_DNS_DOMAIN:-${DNS_DOMAIN}}`))
       - traefik.http.routers.miniflux-rtr.entrypoints=websecure
       - traefik.http.routers.miniflux-rtr.tls=true
       - traefik.http.routers.miniflux-rtr.middlewares=ratelimit-mddl@docker

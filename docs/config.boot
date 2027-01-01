@@ -307,7 +307,7 @@ service {
         dynamic {
             interface eth0 {
                 service dyndns {
-                    host-name subdavis
+                    host-name brandonadavis
                     login nouser
                     password ********
                     protocol dyndns2
