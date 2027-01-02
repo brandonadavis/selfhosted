@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
     container_name: traefik
     # readTimeout is how long a request may take to arrive. The 60s default cuts off
-    # video uploads (immich, openbean) on slow connections.
+    # video uploads (openbean) on slow connections.
     command: >
       --api.dashboard=true
       --accesslog=true
@@ -82,7 +82,6 @@ services:
       changedetection-net: {}
       dozzle-net: {}
       drone-net: {}
-      immich-net: {}
       linkding-net: {}
       miniflux-net: {}
       navidrome-net: {}

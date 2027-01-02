@@ -37,7 +37,7 @@ services:
       - traefik.http.routers.immich-rtr.entrypoints=websecure
       - traefik.http.routers.immich-rtr.tls=true
       # Until setup is done, the first visitor becomes the admin. Drop the allowlist
-      # afterwards to use Immich away from the LAN and tailscale. openbean doesn't need it.
+      # afterwards to use Immich away from the LAN and tailscale.
       - traefik.http.routers.immich-rtr.middlewares=ipallowlist-mddl@docker
 
   # the server looks for this service name by default.
@@ -75,47 +75,8 @@ services:
     networks:
       - immich-private-net
 
-  #############################
-  ## OPENBEAN
-  #############################
-
-  # Family photo feed. Media lives in Google Photos, posts in sqlite. After the first
-  # sign-in, connect the photo account under Settings.
-  # Setup: https://github.com/brandonadavis/openbean/blob/main/docs/google-photos.md
-  openbean:
-    image: ghcr.io/brandonadavis/openbean:latest
-    container_name: openbean
-    restart: unless-stopped
-    user: ${PUID:-1000}
-    environment:
-      # google console redirect uri: https://beans.${DNS_DOMAIN}/api/auth/google/callback
-      - APP_ORIGIN=https://beans.${DNS_DOMAIN}
-      - BOOTSTRAP_ADMIN_EMAIL=${OPENBEAN_ADMIN_EMAIL}
-      # signs sessions. at least 32 characters, or it won't start
-      - JWT_SECRET=${OPENBEAN_JWT_SECRET}
-      # the same oauth client tinyauth signs in with, see traefik.yml
-      - GOOGLE_CLIENT_ID=${AUTH_PROVIDERS_GOOGLE_CLIENT_ID}
-      - GOOGLE_CLIENT_SECRET=${AUTH_PROVIDERS_GOOGLE_CLIENT_SECRET}
-      # its own file: a database is tied to the backend that filled it
-      - SQLITE_PATH=/data/google.db
-    volumes:
-      # must exist and be writable by PUID before the first start
-      - ${PRIMARY_MOUNT}/openbean:/data
-    networks:
-      - openbean-net
-    labels:
-      - traefik.enable=true
-      - traefik.docker.network=openbean-net
-      - traefik.http.services.openbean-svc.loadbalancer.server.port=8787
-      - traefik.http.routers.openbean-rtr.rule=Host(`beans.${DNS_DOMAIN}`)
-      - traefik.http.routers.openbean-rtr.entrypoints=websecure
-      - traefik.http.routers.openbean-rtr.tls=true
-      - traefik.http.routers.openbean-rtr.middlewares=ratelimit-mddl@docker
-
 networks:
   immich-net:
     name: immich-net
   immich-private-net:
     name: immich-private-net
-  openbean-net:
-    name: openbean-net
